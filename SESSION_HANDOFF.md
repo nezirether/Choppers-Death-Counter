@@ -48,6 +48,10 @@ Keep "automated" and "in game" separate.
   tester ZIP, verified that ZIP's SHA-256 against `docs/BASELINE.md`, and verified all
   353 cumulative audio files against the manifest. Whole-TOC standalone load and API v2
   export passed in the stub harness.
+- Packaged `CDC-1.3.3-BUILD6-DEV-ba88675.zip` from runtime commit `ba88675`. All 12 staged
+  checks reported PASS (Git hygiene is checkout-only). ZIP verification matched all 395 addon
+  files byte for byte. ZIP SHA-256:
+  `ffde0dd667206efa817146ce9c90a67138438d3a6a36df71069eb253e39430fb`.
 - Live WoW: Forever verification was not run. Audible playback, real death event timing,
   external providers and live KWC integration remain unverified.
 - GitHub reports the repository is public. The owner authorized opening the development PR
