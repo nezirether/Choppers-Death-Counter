@@ -1,0 +1,50 @@
+# ---------------------------------------------------------------
+# Audio without confirmed redistribution rights (SOUND_MANIFEST.csv,
+# "In public package" = no). Kept locally, never tracked.
+# The full set lives in the local tester package and dev folder.
+# ---------------------------------------------------------------
+ChoppersDeathCounter/Sounds/private/
+ChoppersDeathCounter/Sounds/legacy_*.mp3
+
+# Users' own custom sounds (keep the placeholder note)
+ChoppersDeathCounter/Sounds/custom/*
+!ChoppersDeathCounter/Sounds/custom/PUT_YOUR_SOUNDS_HERE.txt
+
+# SavedVariables and game client data
+WTF/
+SavedVariables/
+*.lua.bak
+*.lua.old
+ChoppersDeathCounterDB*.lua
+
+# Packages and build output (packages are produced by tools/package.py)
+*.zip
+*.7z
+dist/
+build/
+
+# Pipeline caches and downloaded source material
+cache/
+downloads/
+SOURCE_CANDIDATES.csv
+
+# Credentials and personal data
+.env
+.env.*
+*.pem
+*.key
+*.token
+credentials*.json
+secrets*
+
+# Temporary / editor / OS files
+*.tmp
+*.log
+~$*
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store

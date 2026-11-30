@@ -1,0 +1,22 @@
+## Interface: 16001
+## Title: Chopper's Death Counter
+## Notes: Counts your deaths and burns the old number away.
+## Version: 1.3.3
+## AllowLoadGameType: camelot
+## SavedVariablesPerCharacter: ChoppersDeathCounterDB
+
+Core.lua
+Sounds.lua
+SoundData.lua
+SoundDataPrivate.lua
+NativeSounds.lua
+CustomSounds.lua
+ExternalAudioData.lua
+Announcer.lua
+Compat.lua
+AnnouncerSettings.lua
+DeathTracker.lua
+CounterUI.lua
+Milestones.lua
+FireAnimation.lua
+Settings.lua

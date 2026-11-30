@@ -1,0 +1,5 @@
+# Store every file byte for byte (packages must match tester ZIPs exactly)
+* -text
+*.mp3 binary
+*.ogg binary
+*.tga binary

@@ -1,0 +1,3 @@
+PRIVATE TEST BUILD. Do not upload or redistribute.
+Contains audio with unverified, personal-use-only, non-commercial or retired licences.
+See SOUND_MANIFEST.csv, column 'In public package'.
