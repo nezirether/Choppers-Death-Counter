@@ -2,10 +2,12 @@
 
 `SOUND_MANIFEST.csv` is the record for every sound. The column **In public package** decides where a file may go.
 
-| In public package | Git | Closed tester build | Public build |
+| In public package | Git | Full local builds (dev, tester) | Public build |
 |---|---|---|---|
-| `yes` | tracked | included | included |
-| `no` | **ignored** (`.gitignore`), kept on the local dev PC and in the tester ZIP | included | **excluded** |
+| `yes` | tracked | **always included** | included |
+| `no` | **ignored** (`.gitignore`), kept locally and restored automatically | **always included** | **excluded** |
+
+**Mandatory:** full local builds never lose a sound because of its redistribution status. See `CLAUDE.md`.
 
 - Private-only files live in `ChoppersDeathCounter/Sounds/private/` plus the three original DeathAnnouncer clips
   `Sounds/legacy_*.mp3`. They are registered only by `SoundDataPrivate.lua`.

@@ -5,6 +5,64 @@ Keep "automated" and "in game" separate.
 
 ---
 
+## 2026-11-30 (3) — MANDATORY full-library rule (Claude)
+
+**Owner rule, permanent:** every full local CDC build (dev, closed tester) includes ALL alerts, sounds, songs,
+voice packs, announcements and sound effects. 353 audio files is the minimum baseline; never reduce it because of
+redistribution status. Private audio is kept locally and restored automatically for full builds. A GitHub clone is
+never the reduced dev baseline. Public permissions stay separate from full local packaging. Applies to future
+KWC integration. Full text: `CLAUDE.md`, `docs/RELEASE_WORKFLOW.md`.
+
+### Done
+- `tools/restore_private_audio.py`: copies missing audio from a full ZIP or folder, SHA-256 checked, never overwrites
+  or deletes. Source: `--from`, env `CDC_FULL_AUDIO_SOURCE`, or git-ignored `local.cdc.json`.
+- `tools/package.py`: `dev` and `tester` are full builds; they auto-restore, then stop if any audio is missing.
+- `tests/audio_baseline.csv` (353 files) + new check "Audio baseline": fails if a baseline sound leaves the manifest,
+  stops being registered, or (full mode) is missing on disk. Full mode is now the test default; `--tracked-only`
+  for a bare clone. Audio count check is now a minimum (>= 353), so the library may grow.
+- Verified (automated): full tree 9/9; bare clone fails 7/9 as intended; bare clone `--tracked-only` 9/9;
+  `package.py dev` without a source stops (74 missing); with the Build 5 ZIP it restores 74 files, 9/9, builds;
+  public build 9/9. No addon file changed.
+
+- Baseline made **cumulative** (owner rule): `tools/protect_audio.py` appends every new manifest sound to
+  `tests/audio_baseline.csv` (append-only); full builds run it automatically. Tests fail on any unprotected new
+  sound, on removal of any protected sound, and if the protected list or disk count drops below max(353, baseline).
+  Simulated: adding sound #354 then deleting it after protection fails the tests.
+
+### Next
+- On the PC: write `local.cdc.json` with `{"full_audio_source": "<path to CDC-1.3.3-BUILD5-FULL-TESTER.zip>"}`
+  and run `py tools\restore_private_audio.py` in the new checkout.
+
+---
+
+## 2026-11-30 (2) — GitHub connection (Claude)
+
+**Scope:** connect to GitHub, licence audit, KWC doc fix. No addon rebuild, no functional change.
+
+### Done
+- Remote `origin` = https://github.com/nezirether/Choppers-Death-Counter (private). `main` and `develop` pushed;
+  remote hashes verified equal to local (`78a029d`).
+- **Licence audit of the 279 tracked audio files (before push):** all are `redistributable` in the manifest:
+  217 CC0 1.0 (186 kaino.dev, 31 archive.org), 50 CC BY 3.0 (SoundBible.com, all 50 credited in
+  SOUND_CREDITS.md), 12 Public Domain (SoundBible.com). Every row has a source URL and creator. The source sites'
+  licence statements were spot-checked once per site (kaino.dev CC0, archive.org SSE_Library_VOICES CC0,
+  SoundBible Attribution 3.0) and match. Individual pages were not all re-checked.
+- `ChoppersDeathCounter/KWC_COMPATIBILITY.md`: consumer checks corrected to `apiVersion == 2` (doc only;
+  `KWC.integrationVersion == 1` is KWC's own contract and is unchanged).
+- Regression tests: 8/8 on the full 353-file tree and 8/8 on a tracked-only clone (automated only).
+
+### Not done / open items
+- Tag `v1.3.3-build5` exists locally (annotated, on `78a029d`) but **is not on GitHub**: this cloud session's git
+  proxy refuses tag pushes (HTTP 403). Create/push it from the PC (GitHub Desktop: History, right-click commit
+  `78a029d`, Create Tag `v1.3.3-build5`, then Push).
+- D:\ChoppersDeathCounter, GitHub Desktop registration, recovery of `cdc_pipeline.py`, `process_audio.py`,
+  `Install-CDC.ps1`, `sources.json`, and copying the 74 private sounds into the new folder: **not done**. D:\ could
+  not be granted to this cloud session. The full 353-sound environment is preserved in
+  CDC-1.3.3-BUILD5-FULL-TESTER.zip and the existing local folders, untouched.
+- In-game audio: still unconfirmed.
+
+---
+
 ## 2026-11-30 — Repository initialization (Claude)
 
 **Scope:** establish the repository at 1.3.3 build 5. No feature, runtime or UI changes.

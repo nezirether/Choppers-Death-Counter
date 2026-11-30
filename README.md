@@ -11,6 +11,9 @@ CDC is a standalone addon. It needs no other addon and is fully usable on its ow
 | Saved variables | `ChoppersDeathCounterDB` (per character) |
 | Repository | private: `nezirether/Choppers-Death-Counter` (`main` = stable baseline, `develop` = integration) |
 
+> **Mandatory rule:** every full local build keeps the complete sound library (353 files minimum).
+> A GitHub clone lacks private audio and is never the dev baseline; restore it first. See `CLAUDE.md`.
+
 > **Verification status.** Automated checks pass. **In-game audio playback is still awaiting confirmation**
 > on WoW: Forever. Nothing in this repository should be read as live-verified unless a SESSION_HANDOFF entry
 > says it was tested in game.
@@ -42,11 +45,11 @@ has them installed (see `ChoppersDeathCounter/AUDIO_FRAMEWORK.md`).
 
 ```powershell
 py -m pip install -r tests\requirements.txt
-.\tests\run_tests.ps1                 # repo checkout (private audio may be absent)
-.\tests\run_tests.ps1 --full          # complete local tree with all 353 audio files
-.\tools\package.ps1 dev               # dev ZIP into .\dist
+py tools\restore_private_audio.py --from "<full tester ZIP or folder>"   # once per checkout: full library
+.\tests\run_tests.ps1                 # full mode: fails if any of the 353+ sounds is missing
+.\tools\package.ps1 dev               # FULL dev ZIP into .\dist (restores audio automatically)
+.\tools\package.ps1 tester -Build 6   # FULL closed tester ZIP
 .\tools\package.ps1 public            # public ZIP: redistributable audio only
-.\tools\package.ps1 tester -Source "<full local CDC folder>" -Build 6
 ```
 
 To try a change in game, build a dev or tester package and install it into a **separate** test client or after

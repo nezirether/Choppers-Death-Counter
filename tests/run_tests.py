@@ -5,10 +5,13 @@ Static and headless checks only. Passing here is AUTOMATED verification;
 it is never a substitute for live in-game verification on WoW: Forever.
 
 Usage:
-    python tests/run_tests.py                 # repo checkout (private audio may be absent)
-    python tests/run_tests.py --full          # full local tester tree: all 353 audio files required
+    python tests/run_tests.py                 # FULL local tree (default): every baseline audio file required
+    python tests/run_tests.py --tracked-only  # bare GitHub clone without private audio (never a dev baseline)
     python tests/run_tests.py --addon PATH    # test another copy of the addon folder (e.g. a built package)
     python tests/run_tests.py --public        # assert the tree is a public package (no private audio)
+
+Mandatory rule: full local builds keep the complete sound library (tests/audio_baseline.csv,
+353 files at 1.3.3 build 5). Restore missing audio with tools/restore_private_audio.py.
 
 Requires Python 3.9+ and `pip install lupa` (bundles a real Lua 5.1 interpreter).
 """
@@ -164,7 +167,9 @@ def t_audio(ctx):
                 if str(p.relative_to(ctx.addon)).replace("\\", "/") not in listed]
     assert not unlisted, f"audio files not in manifest: {unlisted[:10]}"
     if ctx.full:
-        assert len(on_disk) == FULL_AUDIO_COUNT, f"{len(on_disk)} audio files, expected {FULL_AUDIO_COUNT}"
+        with (ROOT / "tests" / "audio_baseline.csv").open(encoding="utf-8", newline="") as fh:
+            floor = max(FULL_AUDIO_COUNT, sum(1 for _ in csv.DictReader(fh)))
+        assert len(on_disk) >= floor, f"{len(on_disk)} audio files, below the protected minimum of {floor}"
     if ctx.public:
         assert private_present == 0, f"{private_present} private-only audio files in a public tree"
     pub = sum(1 for r in file_rows if r["In public package"] == "yes")
@@ -248,6 +253,39 @@ def t_headless(ctx):
     return f"{n} sounds registered, /cdc registered, API v{api['apiVersion']}{note}"
 
 
+@check("Audio baseline: no sound removed from manifest, data files or (full builds) disk")
+def t_baseline(ctx):
+    with (ROOT / "tests" / "audio_baseline.csv").open(encoding="utf-8", newline="") as fh:
+        base = list(csv.DictReader(fh))
+    assert len(base) >= FULL_AUDIO_COUNT, f"protected baseline shrank to {len(base)} (minimum {FULL_AUDIO_COUNT})"
+    rows = {r["Sound ID"]: r for r in manifest(ctx.addon / "SOUND_MANIFEST.csv")}
+    known = {b["Sound ID"] for b in base}
+    unprotected = [i for i, r in rows.items() if r["Filename"].startswith("Sounds/") and i not in known]
+    if not ctx.public:
+        assert not unprotected, (f"{len(unprotected)} new sound(s) not yet protected: {unprotected[:10]}. "
+                                 "Run: python tools/protect_audio.py")
+    gone = [b["Sound ID"] for b in base if b["Sound ID"] not in rows]
+    if ctx.public:
+        gone = [g for g in gone if g in rows]  # public manifest is filtered by design
+    else:
+        assert not gone, f"{len(gone)} baseline sounds removed from SOUND_MANIFEST.csv: {gone[:10]}"
+    if not ctx.public:
+        registered = {i for i, _ in lua_entries(ctx.addon / "SoundData.lua")} | \
+                     {i for i, _ in lua_entries(ctx.addon / "SoundDataPrivate.lua")}
+        unreg = [b["Sound ID"] for b in base if b["Sound ID"] not in registered]
+        assert not unreg, f"{len(unreg)} baseline sounds no longer registered: {unreg[:10]}"
+    missing = [b["Filename"] for b in base if not (ctx.addon / b["Filename"]).is_file()
+               and (not ctx.public or rows.get(b["Sound ID"], {}).get("In public package") == "yes")]
+    if ctx.full:
+        assert not missing, (f"FULL BUILD IS REDUCED: {len(missing)} of {len(base)} baseline audio files missing "
+                             f"(e.g. {missing[:3]}). Run: python tools/restore_private_audio.py --from <full source>")
+        return f"all {len(base)} baseline audio files present"
+    if ctx.public:
+        assert not missing, f"public audio missing: {missing[:10]}"
+        return "public subset present"
+    return f"TRACKED-ONLY tree: {len(missing)} private files absent (not a valid dev baseline)"
+
+
 @check("Git hygiene: private audio and SavedVariables are ignored, never tracked")
 def t_git(ctx):
     if ctx.addon != ROOT / ADDON_NAME or not (ROOT / ".git").exists():
@@ -263,9 +301,11 @@ def t_git(ctx):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--addon", type=Path, default=ROOT / ADDON_NAME)
-    ap.add_argument("--full", action="store_true", help="require the complete 353-file tester audio set")
+    ap.add_argument("--full", action="store_true", help="(default) require the complete audio baseline")
+    ap.add_argument("--tracked-only", action="store_true", help="bare clone: allow private audio to be absent")
     ap.add_argument("--public", action="store_true", help="require a public tree (no private audio)")
     ctx = ap.parse_args()
+    ctx.full = not (ctx.tracked_only or ctx.public)
     ctx.addon = ctx.addon.resolve()
     for c in CHECKS:
         c(ctx)

@@ -15,7 +15,8 @@
 - CDC is free. No monetization, donation prompts or paid tiers.
 
 ## Audio
-Follow `docs/AUDIO_POLICY.md`. No file enters the addon without a manifest row. Unverified rights stay private.
+Full local builds always carry the complete library (353 files minimum); never reduce it. Public
+builds alone filter by redistribution status. Follow `docs/AUDIO_POLICY.md`. No file enters the addon without a manifest row. Unverified rights stay private.
 
 ## Git
 - `main`: baselines and tested releases only. `develop`: integration. Feature branches from `develop`.
