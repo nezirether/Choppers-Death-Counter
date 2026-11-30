@@ -32,9 +32,12 @@ local NOT_ACCEPTED='If CDC was installed or updated while WoW was running, close
 local describe
 -- Returns the playback status: "accepted", "unconfirmed", "refused" or "error".
 local function start(self,sound,channel)
- if self.handle and StopSound then pcall(StopSound,self.handle); self.handle=nil end
  local status,handle,raw=CDC.Sounds:Play(sound,channel or CDC.db.annChannel)
- if status=='accepted' or status=='unconfirmed' then self.handle=handle; self.lastSound=sound.id end
+ if status=='accepted' or status=='unconfirmed' then
+  if self.handle and self.handle~=handle and StopSound then pcall(StopSound,self.handle) end
+  self.handle=handle
+  self.lastSound=sound.id
+ end
  -- Kept in the saved settings so a playback report can be read after /reload.
  CDC.db.lastPlay={build=CDC.Sounds.BUILD,id=sound.id,target=sound.file or (sound.lsm and ('shared media '..sound.lsm)) or ('kit '..tostring(sound.kit)),channel=channel or CDC.db.annChannel,status=status,reply=describe(raw)}
  return status,raw
@@ -70,7 +73,16 @@ function A:Sound(preview)
   tried[sound.id]=true
   if sent(start(self,sound)) then played=true; break end
  end
- -- The chosen sound was refused: use the default rather than staying quiet.
+ -- Avoid a repeat on the first pass, but allow it if the alternatives fail.
+ if not played then
+  for _,sound in ipairs(pool) do
+   if sound.id==self.lastSound and not tried[sound.id] then
+    tried[sound.id]=true
+    played=sent(start(self,sound))
+    break
+   end
+  end
+ end
  if not played then
   local fallback=CDC.Sounds:Default()
   if fallback and not tried[fallback.id] then played=sent(start(self,fallback)) end

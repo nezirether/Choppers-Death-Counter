@@ -19,21 +19,23 @@ STUB_CALLS = { PlaySoundFile = {}, PlaySound = {}, slash = {} }
 
 STUB_FRAMES = {}
 
--- Deliver an event to every frame that has an OnEvent handler.
+-- Deliver events only to frames that registered them.
 function STUB_FIRE(event, ...)
     for _, f in ipairs(STUB_FRAMES) do
         local fn = rawget(f, "scripts") and f.scripts.OnEvent
-        if fn then fn(f, event, ...) end
+        if fn and f.events[event] then fn(f, event, ...) end
     end
 end
 local function newFrame(kind, fname)
     local f = mock("frame:" .. tostring(fname))
     rawset(f, "scripts", {})
+    rawset(f, "events", {})
     rawset(f, "SetScript", function(self, ev, fn) self.scripts[ev] = fn end)
     rawset(f, "GetScript", function(self, ev) return self.scripts[ev] end)
     rawset(f, "HookScript", function(self, ev, fn) self.scripts[ev] = fn end)
-    rawset(f, "RegisterEvent", function() end)
-    rawset(f, "UnregisterEvent", function() end)
+    rawset(f, "RegisterEvent", function(self, event) self.events[event] = true end)
+    rawset(f, "UnregisterEvent", function(self, event) self.events[event] = nil end)
+    rawset(f, "UnregisterAllEvents", function(self) self.events = {} end)
     rawset(f, "IsShown", function() return false end)
     rawset(f, "GetWidth", function() return 100 end)
     rawset(f, "GetHeight", function() return 100 end)
