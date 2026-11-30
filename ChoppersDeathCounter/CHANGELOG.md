@@ -2,6 +2,17 @@
 
 ## 1.3.3 (test build, not published)
 
+### Build 7
+- Configure Personal, Party and Raid death sounds separately in the Sound Library.
+- Choose Random, Sequential or Shuffle for automatic playback. Sequential follows library order.
+- Use the In rotation checkbox, Include All or Exclude All to control automatic audio.
+  Excluded sounds stay available for browsing and preview.
+- Stop CDC sounds with Stop Sound or `/cdc stop` when the client provides a stoppable handle.
+
+### Build 6
+- Random playback retries the previous selection if alternatives fail. A failed start leaves the
+  current sound playing. CDC refreshes its library when late SharedMedia providers register sounds.
+
 ### Build 5 (staged, not installed)
 - Provider framework: catalog of CDC, custom, game-client, installed-addon and LibSharedMedia sounds (BigWigs, DBM and SharedMedia packs appear when they register with LibSharedMedia).
 - Library: "Source" button filters by provider; random modes respect it.

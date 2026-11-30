@@ -1,7 +1,61 @@
-# Session handoff (Claude / Codex)
+# CDC session handoff
 
 Newest entry first. Every session adds an entry: what changed, what was verified **and how**, what is open.
 Keep "automated" and "in game" separate.
+
+---
+
+## 2026-11-30 (5) — Build 7 playback customization (Codex)
+
+- Started `dev/build-7` at the owner-pinned Build 6 commit `ba88675`. Build 6 and its
+  open PR are preserved. Build 7 is stacked on `dev/build-6` for a focused review.
+- Prepared `docs/BUILD7_TEXTURE_PACKET.md` before implementing controls. The existing
+  unified settings window, client button templates and CDC textures are reused.
+- Personal, Party and Raid each have enable, selection, pool, source and playback order
+  settings. The existing channel and instance switches still apply to all triggers.
+  The roster scan selects one trigger per GUID, with Personal taking precedence for the player.
+- Sequential follows library order. Shuffle consumes each eligible entry once per cycle.
+  Playback failures advance the rotation without stopping active audio. Random retains the
+  Build 6 retry path and checks exclusions before the default fallback.
+- Exclusions apply globally to automatic rotation and persist. Bulk settings also apply to
+  providers discovered later. Search, selection and manual preview still use the full catalog.
+- Stop Sound and `/cdc stop` use only handles returned for CDC playback and cancel queued
+  diagnostic comparisons. A client without a stoppable handle cannot stop that clip.
+- Automated full-tree verification passed 15/15, covering all 12 Build 6 checks and the new
+  rotation, trigger and stop scenarios. Live WoW: Forever verification was not run.
+- Local candidate `CDC-1.3.3-BUILD7-DEV-614cc58.zip` was built from `614cc58` with
+  all 353 cumulative audio files. Staged checks passed, with Git hygiene checked in the
+  checkout. ZIP verification matched all 395 addon files byte for byte. SHA-256
+  `e89c11de08af044d7a16c37e18bf069550a27364f98cce6f4929a8fce766b8b0`.
+
+---
+
+## 2026-11-30 (4) — Build 6 development candidate (Codex)
+
+- Started `dev/build-6` from `develop` at `3543ec3`. `AGENTS.md` establishes the permanent
+  CDC rules and records ChatGPT/Codex as the sole development agent.
+- Random modes can retry the last successful sound after trying alternatives, then try the
+  default once if needed. A refused or errored start preserves the previous active handle.
+  An unconfirmed start still ends retries.
+- Installed-addon discovery ran on the existing refresh path. When LibSharedMedia first
+  appears after startup, CDC now subscribes during refresh so later sound registrations are
+  discovered even without another addon load.
+- Audited the personal counter latch and the announcer's per-GUID latch. Lua 5.1 simulation
+  confirmed one count and notice across repeated and deferred death events, spirit release
+  and a world-entry reload, followed by a fresh count and notice after resurrection.
+  The audit produced no duplicate in those sequences and required no death tracker change.
+- Automated full-tree verification passed 12/12. Restored 74 private files from the Build 5
+  tester ZIP, verified that ZIP's SHA-256 against `docs/BASELINE.md`, and verified all
+  353 cumulative audio files against the manifest. Whole-TOC standalone load and API v2
+  export passed in the stub harness.
+- Packaged `CDC-1.3.3-BUILD6-DEV-ba88675.zip` from runtime commit `ba88675`. All 12 staged
+  checks reported PASS (Git hygiene is checkout-only). ZIP verification matched all 395 addon
+  files byte for byte. ZIP SHA-256:
+  `ffde0dd667206efa817146ce9c90a67138438d3a6a36df71069eb253e39430fb`.
+- Live WoW: Forever verification was not run. Audible playback, real death event timing,
+  external providers and live KWC integration remain unverified.
+- GitHub reports the repository is public. The owner authorized opening the development PR
+  there. Keep the full library ZIP local. No merge, release tag or release is authorized.
 
 ---
 

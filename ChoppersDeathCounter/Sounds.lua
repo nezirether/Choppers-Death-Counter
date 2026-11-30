@@ -130,7 +130,7 @@ function S:Filter(filter, search, favorites, provider)
     return result
 end
 
-S.BUILD = "1.3.3 build 5"
+S.BUILD = "1.3.3 build 7"
 S.CVARS = { "Sound_EnableAllSound", "Sound_MasterVolume", "Sound_EnableSFX", "Sound_SFXVolume",
     "Sound_EnableSoundWhenGameIsInBG" }
 
@@ -212,6 +212,7 @@ local function stem(text)
 end
 
 -- Providers that can appear or disappear while the game runs. Safe to call at any time.
+local subscribedLSM
 function S:Refresh()
     for id, sound in pairs(self.byId) do if sound.dynamic then self.byId[id] = nil end end
     local kept = {}
@@ -241,6 +242,12 @@ function S:Refresh()
     end
     local lsm = self:LSM()
     if lsm then
+        if lsm ~= subscribedLSM and type(lsm.RegisterCallback) == "function" then
+            local ok = pcall(lsm.RegisterCallback, self, "LibSharedMedia_Registered", function(_, mediaType)
+                if mediaType == "sound" then self:ScheduleRefresh() end
+            end)
+            if ok then subscribedLSM = lsm end
+        end
         local ok, names = pcall(function() return lsm:List("sound") end)
         if ok and type(names) == "table" then
             local sorted = {}
@@ -285,8 +292,4 @@ function S:Initialize()
     frame:RegisterEvent("ADDON_LOADED")
     frame:SetScript("OnEvent", function() S:ScheduleRefresh() end)
     self:Refresh()
-    local lsm = self:LSM()
-    if lsm and lsm.RegisterCallback then
-        pcall(lsm.RegisterCallback, S, "LibSharedMedia_Registered", function() S:ScheduleRefresh() end)
-    end
 end
