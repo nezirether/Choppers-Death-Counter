@@ -279,6 +279,21 @@ def t_providers(ctx):
     run_scenario(ctx, "providers")
 
 
+@check("Rotation: ordering, exclusions, fallback and saved settings")
+def t_rotation(ctx):
+    run_scenario(ctx, "rotation")
+
+
+@check("Trigger settings: personal, party and raid routing without duplicate notices")
+def t_triggers(ctx):
+    run_scenario(ctx, "triggers")
+
+
+@check("Stop sound: CDC handles, unavailable handles and diagnostic cancellation")
+def t_stop(ctx):
+    run_scenario(ctx, "stop_sound")
+
+
 @check("Audio baseline: no sound removed from manifest, data files or (full builds) disk")
 def t_baseline(ctx):
     with (ROOT / "tests" / "audio_baseline.csv").open(encoding="utf-8", newline="") as fh:

@@ -5,6 +5,31 @@ Keep "automated" and "in game" separate.
 
 ---
 
+## 2026-11-30 (5) — Build 7 playback customization (Codex)
+
+- Started `dev/build-7` at the owner-pinned Build 6 commit `ba88675`. Build 6 and its
+  open PR are preserved. Build 7 is stacked on `dev/build-6` for a focused review.
+- Prepared `docs/BUILD7_TEXTURE_PACKET.md` before implementing controls. The existing
+  unified settings window, client button templates and CDC textures are reused.
+- Personal, Party and Raid each have enable, selection, pool, source and playback order
+  settings. The existing channel and instance switches still apply to all triggers.
+  The roster scan selects one trigger per GUID, with Personal taking precedence for the player.
+- Sequential follows library order. Shuffle consumes each eligible entry once per cycle.
+  Playback failures advance the rotation without stopping active audio. Random retains the
+  Build 6 retry path and checks exclusions before the default fallback.
+- Exclusions apply globally to automatic rotation and persist. Bulk settings also apply to
+  providers discovered later. Search, selection and manual preview still use the full catalog.
+- Stop Sound and `/cdc stop` use only handles returned for CDC playback and cancel queued
+  diagnostic comparisons. A client without a stoppable handle cannot stop that clip.
+- Automated full-tree verification passed 15/15, covering all 12 Build 6 checks and the new
+  rotation, trigger and stop scenarios. Live WoW: Forever verification was not run.
+- Local candidate `CDC-1.3.3-BUILD7-DEV-614cc58.zip` was built from `614cc58` with
+  all 353 cumulative audio files. Staged checks passed, with Git hygiene checked in the
+  checkout. ZIP verification matched all 395 addon files byte for byte. SHA-256
+  `e89c11de08af044d7a16c37e18bf069550a27364f98cce6f4929a8fce766b8b0`.
+
+---
+
 ## 2026-11-30 (4) — Build 6 development candidate (Codex)
 
 - Started `dev/build-6` from `develop` at `3543ec3`. `AGENTS.md` establishes the permanent

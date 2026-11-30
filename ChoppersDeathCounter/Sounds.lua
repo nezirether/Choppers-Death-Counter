@@ -130,7 +130,7 @@ function S:Filter(filter, search, favorites, provider)
     return result
 end
 
-S.BUILD = "1.3.3 build 6"
+S.BUILD = "1.3.3 build 7"
 S.CVARS = { "Sound_EnableAllSound", "Sound_MasterVolume", "Sound_EnableSFX", "Sound_SFXVolume",
     "Sound_EnableSoundWhenGameIsInBG" }
 
