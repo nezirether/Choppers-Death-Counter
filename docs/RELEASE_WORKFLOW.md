@@ -3,7 +3,9 @@
 ## MANDATORY: complete sound library in every full local build
 - Every full local CDC build (dev and closed tester) includes ALL alerts, sounds, songs, voice packs,
   announcements and sound effects. The 353 audio files of 1.3.3 build 5 are the **minimum**
-  (`tests/audio_baseline.csv`). The library may grow; it must never shrink.
+  (`tests/audio_baseline.csv`). The baseline is **cumulative and append-only**: every sound added later
+  joins it (`python tools/protect_audio.py`, also run by full builds) and is protected from then on.
+  The library may grow; it must never shrink.
 - Redistribution status never removes or reduces the local library. It only decides what goes into a
   **public** build. Public permissions and full local packaging are separate concerns.
 - Private audio is kept locally and restored automatically for full builds

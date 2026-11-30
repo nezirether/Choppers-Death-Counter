@@ -34,6 +34,7 @@ import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import protect_audio  # noqa: E402
 import restore_private_audio  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -135,6 +136,10 @@ def main():
             n, failed = restore_private_audio.restore(a.source.resolve(), src)
             if n:
                 print(f"Restored {n} audio file(s) into {a.source} from {src}")
+        if a.source.resolve() == (ROOT / ADDON).resolve():
+            added = protect_audio.protect_new(a.source.resolve())   # cumulative, append-only baseline
+            if added:
+                print(f"Protected {len(added)} new sound(s) in tests/audio_baseline.csv: commit this file.")
         missing = [r["Filename"] for r in restore_private_audio.audio_rows(a.source.resolve())
                    if not (a.source.resolve() / r["Filename"]).is_file()]
         if missing:

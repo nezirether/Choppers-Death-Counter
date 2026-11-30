@@ -167,7 +167,9 @@ def t_audio(ctx):
                 if str(p.relative_to(ctx.addon)).replace("\\", "/") not in listed]
     assert not unlisted, f"audio files not in manifest: {unlisted[:10]}"
     if ctx.full:
-        assert len(on_disk) >= FULL_AUDIO_COUNT, f"{len(on_disk)} audio files, below the {FULL_AUDIO_COUNT}-file minimum"
+        with (ROOT / "tests" / "audio_baseline.csv").open(encoding="utf-8", newline="") as fh:
+            floor = max(FULL_AUDIO_COUNT, sum(1 for _ in csv.DictReader(fh)))
+        assert len(on_disk) >= floor, f"{len(on_disk)} audio files, below the protected minimum of {floor}"
     if ctx.public:
         assert private_present == 0, f"{private_present} private-only audio files in a public tree"
     pub = sum(1 for r in file_rows if r["In public package"] == "yes")
@@ -255,7 +257,13 @@ def t_headless(ctx):
 def t_baseline(ctx):
     with (ROOT / "tests" / "audio_baseline.csv").open(encoding="utf-8", newline="") as fh:
         base = list(csv.DictReader(fh))
+    assert len(base) >= FULL_AUDIO_COUNT, f"protected baseline shrank to {len(base)} (minimum {FULL_AUDIO_COUNT})"
     rows = {r["Sound ID"]: r for r in manifest(ctx.addon / "SOUND_MANIFEST.csv")}
+    known = {b["Sound ID"] for b in base}
+    unprotected = [i for i, r in rows.items() if r["Filename"].startswith("Sounds/") and i not in known]
+    if not ctx.public:
+        assert not unprotected, (f"{len(unprotected)} new sound(s) not yet protected: {unprotected[:10]}. "
+                                 "Run: python tools/protect_audio.py")
     gone = [b["Sound ID"] for b in base if b["Sound ID"] not in rows]
     if ctx.public:
         gone = [g for g in gone if g in rows]  # public manifest is filtered by design

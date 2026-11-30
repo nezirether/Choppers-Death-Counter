@@ -24,6 +24,11 @@ KWC integration. Full text: `CLAUDE.md`, `docs/RELEASE_WORKFLOW.md`.
   `package.py dev` without a source stops (74 missing); with the Build 5 ZIP it restores 74 files, 9/9, builds;
   public build 9/9. No addon file changed.
 
+- Baseline made **cumulative** (owner rule): `tools/protect_audio.py` appends every new manifest sound to
+  `tests/audio_baseline.csv` (append-only); full builds run it automatically. Tests fail on any unprotected new
+  sound, on removal of any protected sound, and if the protected list or disk count drops below max(353, baseline).
+  Simulated: adding sound #354 then deleting it after protection fails the tests.
+
 ### Next
 - On the PC: write `local.cdc.json` with `{"full_audio_source": "<path to CDC-1.3.3-BUILD5-FULL-TESTER.zip>"}`
   and run `py tools\restore_private_audio.py` in the new checkout.
