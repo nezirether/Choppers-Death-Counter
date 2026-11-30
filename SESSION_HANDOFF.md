@@ -5,6 +5,34 @@ Keep "automated" and "in game" separate.
 
 ---
 
+## 2026-11-30 (2) — GitHub connection (Claude)
+
+**Scope:** connect to GitHub, licence audit, KWC doc fix. No addon rebuild, no functional change.
+
+### Done
+- Remote `origin` = https://github.com/nezirether/Choppers-Death-Counter (private). `main` and `develop` pushed;
+  remote hashes verified equal to local (`78a029d`).
+- **Licence audit of the 279 tracked audio files (before push):** all are `redistributable` in the manifest:
+  217 CC0 1.0 (186 kaino.dev, 31 archive.org), 50 CC BY 3.0 (SoundBible.com, all 50 credited in
+  SOUND_CREDITS.md), 12 Public Domain (SoundBible.com). Every row has a source URL and creator. The source sites'
+  licence statements were spot-checked once per site (kaino.dev CC0, archive.org SSE_Library_VOICES CC0,
+  SoundBible Attribution 3.0) and match. Individual pages were not all re-checked.
+- `ChoppersDeathCounter/KWC_COMPATIBILITY.md`: consumer checks corrected to `apiVersion == 2` (doc only;
+  `KWC.integrationVersion == 1` is KWC's own contract and is unchanged).
+- Regression tests: 8/8 on the full 353-file tree and 8/8 on a tracked-only clone (automated only).
+
+### Not done / open items
+- Tag `v1.3.3-build5` exists locally (annotated, on `78a029d`) but **is not on GitHub**: this cloud session's git
+  proxy refuses tag pushes (HTTP 403). Create/push it from the PC (GitHub Desktop: History, right-click commit
+  `78a029d`, Create Tag `v1.3.3-build5`, then Push).
+- D:\ChoppersDeathCounter, GitHub Desktop registration, recovery of `cdc_pipeline.py`, `process_audio.py`,
+  `Install-CDC.ps1`, `sources.json`, and copying the 74 private sounds into the new folder: **not done**. D:\ could
+  not be granted to this cloud session. The full 353-sound environment is preserved in
+  CDC-1.3.3-BUILD5-FULL-TESTER.zip and the existing local folders, untouched.
+- In-game audio: still unconfirmed.
+
+---
+
 ## 2026-11-30 — Repository initialization (Claude)
 
 **Scope:** establish the repository at 1.3.3 build 5. No feature, runtime or UI changes.

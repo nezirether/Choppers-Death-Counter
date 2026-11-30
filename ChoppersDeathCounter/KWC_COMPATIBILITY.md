@@ -20,7 +20,7 @@ KWC and KWCC were not modified. KWC does not call this API yet.
 ## Global
 
 `ChoppersDeathCounterAPI` (CDC's only exported table, besides its slash command and named settings frame).
-A consumer must check that it exists and that `apiVersion == 1`, and call it with `pcall`.
+A consumer must check that it exists and that `apiVersion == 2`, and call it with `pcall`.
 
 | Call | Active now | Result |
 |---|---|---|
@@ -37,7 +37,7 @@ KWC side (proposed):
 
 ```lua
 local api = ChoppersDeathCounterAPI
-if type(api) == "table" and api.apiVersion == 1 then
+if type(api) == "table" and api.apiVersion == 2 then
     local ok, opened = pcall(api.OpenSettings, "announcer")
 end
 ```

@@ -12,7 +12,6 @@ Order matters. Nothing below is started.
 ## Next: housekeeping (no behaviour change)
 - Bring the home-PC dev tools into the repo: `cdc_pipeline.py`, `process_audio.py`, `Install-CDC.ps1`, `sources.json`.
 - Generate a public-only `SOUND_CREDITS.md` for public packages.
-- Fix the doc mismatch in `KWC_COMPATIBILITY.md` (examples say `apiVersion == 1`; runtime is 2).
 - Listen-through pass of all clips; flag quiet, clipped or badly trimmed files in the manifest.
 
 ## Later
