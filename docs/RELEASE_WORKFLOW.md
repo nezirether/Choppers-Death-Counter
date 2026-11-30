@@ -17,7 +17,7 @@
 
 ## Steps
 
-1. Work on a feature branch from `develop`. Merge to `develop` when tests pass.
+1. Work on a feature branch from `develop` and open a pull request targeting `develop`. Merge only with owner approval.
 2. Bump the version in **all three places** in the same commit: `VERSION`, `## Version` in the TOC, and
    `S.BUILD` in `Sounds.lua`. The version test fails if they disagree.
 3. `python tools/restore_private_audio.py` (if needed), then `python tests/run_tests.py` (full mode).

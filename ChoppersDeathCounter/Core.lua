@@ -13,6 +13,7 @@ local defaults = {
     annPermanent = false, annClass = true, annPack = "legacy_death",
     annProvider = "all", annSchema = 0, annMode = "selected", annSound = "legacy_death", annCategory = "original",
     annChannel = "Master", annSize = 24, annDuration = 4, annX = 0, annY = 20,
+    annOrder = "random", rotationExcludeAll = false,
     total = 0,
     displayName = CDC.DEFAULT_NAME,
     shown = true,
@@ -46,6 +47,7 @@ local function finite(value)
 end
 
 local MODES = { selected = true, category = true, all = true, favorites = true, silent = true }
+local ORDERS = { random = true, sequential = true, shuffle = true }
 
 -- Converts the 1.3.2 voice pack choice once, then keeps the sound settings valid.
 -- A saved sound that is not installed is kept, so it returns with its file.
@@ -86,6 +88,29 @@ function CDC.MigrateSoundSettings(db)
     end
     for id, value in pairs(db.favorites) do
         if type(id) ~= "string" or value ~= true then db.favorites[id] = nil end
+    end
+    if not ORDERS[db.annOrder] then db.annOrder = "random" end
+    if type(db.annTriggers) ~= "table" then db.annTriggers = {} end
+    for _, trigger in ipairs({ "party", "raid" }) do
+        local config = db.annTriggers[trigger]
+        if type(config) ~= "table" then
+            config = {}
+            db.annTriggers[trigger] = config
+        end
+        if not MODES[config.annMode] then config.annMode = db.annMode end
+        if not ORDERS[config.annOrder] then config.annOrder = db.annOrder end
+        if type(config.annSound) ~= "string" or not config.annSound:find("^[a-z0-9_]+$") then
+            config.annSound = db.annSound
+        end
+        if not sounds.categoryName[config.annCategory] then config.annCategory = db.annCategory end
+        if type(config.annProvider) ~= "string" or not config.annProvider:find("^[a-z]+$") then
+            config.annProvider = db.annProvider
+        end
+    end
+    if type(db.annRaidMembers) ~= "boolean" then db.annRaidMembers = db.annParty end
+    if type(db.rotationOverrides) ~= "table" then db.rotationOverrides = {} end
+    for id, value in pairs(db.rotationOverrides) do
+        if type(id) ~= "string" or value ~= true then db.rotationOverrides[id] = nil end
     end
 end
 

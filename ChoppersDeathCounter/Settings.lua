@@ -198,13 +198,14 @@ local function setTotal(total, animate)
 end
 
 local function help()
-    CDC.Print("/cdc opens settings. /cdc announcer, /cdc sounds, /cdc sounddiag, /cdc voice. /cdc name <display name>, show, hide, lock, unlock, test, add, undo, set <total>, reset, help.")
+    CDC.Print("/cdc opens settings. /cdc announcer, /cdc sounds, /cdc sounddiag, /cdc voice, /cdc stop. /cdc name <display name>, show, hide, lock, unlock, test, add, undo, set <total>, reset, help.")
 end
 
 local commands = {
     [""] = function() settings:Toggle() end,
     announcer = function() CDC.Announcer:ToggleSettings() end,
     voice = function() CDC.Announcer:Preview() end,
+    stop = function() CDC.Announcer:Stop() end,
     sounddiag = function(argument) CDC.Announcer:Diagnose(argument:lower()) end,
     sounds = function() settings:ShowPage("announcer"); CDC.Announcer:ShowSubPage("library") end,
     show = function() CDC.SetOption("shown", true) end,

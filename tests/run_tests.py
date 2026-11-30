@@ -200,8 +200,7 @@ def t_sound_data(ctx):
     return f"{len(lua_entries(ctx.addon / 'SoundData.lua'))} public + {len(priv)} private registrations"
 
 
-@check("Headless load: whole TOC loads in Lua 5.1 with a stubbed WoW API, events fire, a sound resolves")
-def t_headless(ctx):
+def load_headless(ctx):
     _meta, files = read_toc(ctx.addon)
     lua = new_lua()
     lua.execute((ROOT / "tests" / "wow_stub.lua").read_text(encoding="utf-8"))
@@ -219,6 +218,12 @@ def t_headless(ctx):
     for ev in (("ADDON_LOADED", ADDON_NAME), ("PLAYER_LOGIN",), ("PLAYER_ENTERING_WORLD", True, False)):
         err = fire(*ev)
         assert not err, f"{ev[0]}: {err}"
+    return lua, ns
+
+
+@check("Headless load: whole TOC loads in Lua 5.1 with a stubbed WoW API, events fire, a sound resolves")
+def t_headless(ctx):
+    lua, ns = load_headless(ctx)
     sounds = ns["Sounds"]
     assert sounds is not None, "CDC.Sounds was not created"
     n = len(list(sounds["list"].values())) if sounds["list"] else 0
@@ -251,6 +256,42 @@ def t_headless(ctx):
     missing = lua.eval("function() local t={} for k in pairs(STUB_MISSING or {}) do t[#t+1]=k end table.sort(t) return table.concat(t, ', ') end")()
     note = f"; globals read as nil (absent in stub): {missing}" if missing else ""
     return f"{n} sounds registered, /cdc registered, API v{api['apiVersion']}{note}"
+
+
+def run_scenario(ctx, name):
+    lua, ns = load_headless(ctx)
+    scenario = (ROOT / "tests" / f"{name}.lua").read_text(encoding="utf-8")
+    lua.eval("function(source, name, ns) assert(loadstring(source, '@' .. name))(ns) end")(scenario, name, ns)
+
+
+@check("Playback: random fallback and active handle preservation")
+def t_playback(ctx):
+    run_scenario(ctx, "playback")
+
+
+@check("Death detection: repeated notifications, spirit release, reload and resurrection")
+def t_death_events(ctx):
+    run_scenario(ctx, "death_events")
+
+
+@check("Providers: late addon discovery and late SharedMedia sound registration")
+def t_providers(ctx):
+    run_scenario(ctx, "providers")
+
+
+@check("Rotation: ordering, exclusions, fallback and saved settings")
+def t_rotation(ctx):
+    run_scenario(ctx, "rotation")
+
+
+@check("Trigger settings: personal, party and raid routing without duplicate notices")
+def t_triggers(ctx):
+    run_scenario(ctx, "triggers")
+
+
+@check("Stop sound: CDC handles, unavailable handles and diagnostic cancellation")
+def t_stop(ctx):
+    run_scenario(ctx, "stop_sound")
 
 
 @check("Audio baseline: no sound removed from manifest, data files or (full builds) disk")
