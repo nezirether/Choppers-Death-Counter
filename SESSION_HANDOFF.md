@@ -5,6 +5,31 @@ Keep "automated" and "in game" separate.
 
 ---
 
+## 2026-11-30 (3) — MANDATORY full-library rule (Claude)
+
+**Owner rule, permanent:** every full local CDC build (dev, closed tester) includes ALL alerts, sounds, songs,
+voice packs, announcements and sound effects. 353 audio files is the minimum baseline; never reduce it because of
+redistribution status. Private audio is kept locally and restored automatically for full builds. A GitHub clone is
+never the reduced dev baseline. Public permissions stay separate from full local packaging. Applies to future
+KWC integration. Full text: `CLAUDE.md`, `docs/RELEASE_WORKFLOW.md`.
+
+### Done
+- `tools/restore_private_audio.py`: copies missing audio from a full ZIP or folder, SHA-256 checked, never overwrites
+  or deletes. Source: `--from`, env `CDC_FULL_AUDIO_SOURCE`, or git-ignored `local.cdc.json`.
+- `tools/package.py`: `dev` and `tester` are full builds; they auto-restore, then stop if any audio is missing.
+- `tests/audio_baseline.csv` (353 files) + new check "Audio baseline": fails if a baseline sound leaves the manifest,
+  stops being registered, or (full mode) is missing on disk. Full mode is now the test default; `--tracked-only`
+  for a bare clone. Audio count check is now a minimum (>= 353), so the library may grow.
+- Verified (automated): full tree 9/9; bare clone fails 7/9 as intended; bare clone `--tracked-only` 9/9;
+  `package.py dev` without a source stops (74 missing); with the Build 5 ZIP it restores 74 files, 9/9, builds;
+  public build 9/9. No addon file changed.
+
+### Next
+- On the PC: write `local.cdc.json` with `{"full_audio_source": "<path to CDC-1.3.3-BUILD5-FULL-TESTER.zip>"}`
+  and run `py tools\restore_private_audio.py` in the new checkout.
+
+---
+
 ## 2026-11-30 (2) — GitHub connection (Claude)
 
 **Scope:** connect to GitHub, licence audit, KWC doc fix. No addon rebuild, no functional change.

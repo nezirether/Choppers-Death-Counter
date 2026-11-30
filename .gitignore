@@ -23,6 +23,9 @@ ChoppersDeathCounterDB*.lua
 dist/
 build/
 
+# Per-PC settings (full audio source path)
+# (see tools/restore_private_audio.py)
+
 # Pipeline caches and downloaded source material
 cache/
 downloads/
@@ -48,3 +51,4 @@ __pycache__/
 Thumbs.db
 desktop.ini
 .DS_Store
+local.cdc.json
