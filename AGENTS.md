@@ -13,6 +13,10 @@ automated and live results, and open items.
   in CDC and preserve SavedVariables compatibility and stable sound IDs.
 - Maintain one unified UI. Do not duplicate features or redesign the UI without an approved
   texture packet and explicit scope. CDC remains free, with no monetization.
+- Prepare the texture packet before implementing new UI controls, including layout, existing
+  texture references and control states. Keep explicit previews independent of rotation exclusions.
+- Keep all CDC playback on the existing sound engine. Stop only handles returned for CDC playback.
+  Keep one death trigger per observed GUID transition and apply exclusions to all automatic fallbacks.
 - Keep `VERSION` and the runtime `S.BUILD` identical. Keep TOC `## Version` aligned with
   their semantic version. Preserve byte-identical root and addon copies of the sound manifest
   and credits.
@@ -32,7 +36,8 @@ automated and live results, and open items.
 ## Testing and Git
 
 - Branch from the latest `develop` for development work and target `develop` in pull
-  requests. Keep `main` for baselines and tested releases.
+  requests. If the owner pins a pending development branch as the baseline, stack the PR on
+  that branch so it shows the new build on its own. Keep `main` for baselines and tested releases.
 - Run `python tests/run_tests.py` in full mode before commits and packaging. Use
   `tools/package.py dev` for local development candidates and leave staged tests enabled.
 - Record automated and live verification separately. Never change the live installed addon.

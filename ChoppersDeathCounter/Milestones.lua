@@ -21,9 +21,7 @@ end
 
 function CDC.PlayBurstSound(milestone)
     if not CDC.db.sound then return end
-    if milestone.banner then
-        PlaySound(SOUNDKIT.RAID_WARNING, "Master")
-    else
-        PlaySound(SOUNDKIT.UI_EPICLOOT_TOAST, "SFX")
-    end
+    local kit = milestone.banner and SOUNDKIT.RAID_WARNING or SOUNDKIT.UI_EPICLOOT_TOAST
+    local channel = milestone.banner and "Master" or "SFX"
+    CDC.Announcer:PlayControlled({ kit = kit }, channel, "burstHandle")
 end

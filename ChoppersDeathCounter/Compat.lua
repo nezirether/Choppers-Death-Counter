@@ -112,7 +112,13 @@ end
 -- this to decide which addon should make the sound. It never changes the companion.
 function API.WantsDeathAudio()
     local db = CDC.db
-    return C.ACTIVE == true and db ~= nil and db.announce and db.annAudio and db.annMode ~= "silent" or false
+    if not (C.ACTIVE and db and db.announce and db.annAudio) then return false end
+    local announcer = CDC.Announcer
+    local group = IsInRaid() and "raid" or "party"
+    for _, trigger in ipairs({ "personal", group }) do
+        if announcer:IsTriggerEnabled(trigger) and #announcer:Pool(trigger, true) > 0 then return true end
+    end
+    return false
 end
 
 -- Sound catalog (version 2). Read only and always available. Ids are stable:
@@ -170,7 +176,7 @@ function API.Preview(id, channel)
     local sound = CDC.Sounds and type(id) == "string" and CDC.Sounds.byId[id]
     if not sound or not CDC.db then return false, "unknown" end
     if channel ~= "SFX" then channel = CDC.db.annChannel end
-    local status = CDC.Sounds:Play(sound, channel)
+    local status = CDC.Announcer:PlayControlled(sound, channel, "companionHandle")
     return status == "accepted" or status == "unconfirmed", status
 end
 
