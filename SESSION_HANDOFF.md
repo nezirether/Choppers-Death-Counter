@@ -23,6 +23,10 @@ Keep "automated" and "in game" separate.
   diagnostic comparisons. A client without a stoppable handle cannot stop that clip.
 - Automated full-tree verification passed 15/15, covering all 12 Build 6 checks and the new
   rotation, trigger and stop scenarios. Live WoW: Forever verification was not run.
+- Local candidate `CDC-1.3.3-BUILD7-DEV-614cc58.zip` was built from `614cc58` with
+  all 353 cumulative audio files. Staged checks passed, with Git hygiene checked in the
+  checkout. ZIP verification matched all 395 addon files byte for byte. SHA-256
+  `e89c11de08af044d7a16c37e18bf069550a27364f98cce6f4929a8fce766b8b0`.
 
 ---
 
